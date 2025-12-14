@@ -12,6 +12,13 @@
     }
     h1 {
         text-align: center;
+        margin-bottom: 5px;
+    }
+    h2 {
+        text-align: center;
+        font-weight: normal;
+        color: #555;
+        margin-top: 0;
     }
     input, button {
         padding: 8px;
@@ -25,7 +32,7 @@
     .box {
         background: white;
         padding: 10px;
-        width: 50%;
+        width: 33%;
         border-radius: 6px;
     }
     ul {
@@ -46,12 +53,16 @@
 <body>
 
 <h1>📚 Okul Kütüphane Sistemi</h1>
+<h2>🏫 Atatürk Ortaokulu</h2>
 
 <input id="name" placeholder="Kitap Adı">
 <input id="author" placeholder="Yazar">
 <input id="year" placeholder="Yıl">
 <input id="person" placeholder="Alan Kişi">
 <button onclick="addBook()">Ekle</button>
+
+<br>
+<input id="search" placeholder="🔍 Kitap ara..." onkeyup="render()">
 
 <div class="container">
     <div class="box">
@@ -63,109 +74,19 @@
         <h3>📕 Ödünç Verilenler</h3>
         <ul id="borrowed"></ul>
     </div>
+
+    <div class="box">
+        <h3>⏰ Geciken Kitaplar</h3>
+        <ul id="lateBooks"></ul>
+    </div>
 </div>
 
 <script>
 const booksEl = document.getElementById("books");
 const borrowedEl = document.getElementById("borrowed");
+const lateEl = document.getElementById("lateBooks");
+
 const nameInput = document.getElementById("name");
 const authorInput = document.getElementById("author");
 const yearInput = document.getElementById("year");
-const personInput = document.getElementById("person");
-
-let books = JSON.parse(localStorage.getItem("books")) || [];
-let borrowed = JSON.parse(localStorage.getItem("borrowed")) || [];
-
-function save() {
-    localStorage.setItem("books", JSON.stringify(books));
-    localStorage.setItem("borrowed", JSON.stringify(borrowed));
-}
-
-function addBook() {
-    if (!nameInput.value) return;
-
-    books.push({
-        name: nameInput.value,
-        author: authorInput.value,
-        year: yearInput.value
-    });
-
-    nameInput.value = "";
-    authorInput.value = "";
-    yearInput.value = "";
-
-    save();
-    render();
-}
-
-function borrowBook(index) {
-    if (!personInput.value) {
-        alert("Alan kişi yaz");
-        return;
-    }
-
-    let book = books.splice(index, 1)[0];
-    book.person = personInput.value;
-    book.borrowDate = new Date().toISOString();
-    book.returnDate = new Date(Date.now() + 30*24*60*60*1000).toISOString();
-
-    borrowed.push(book);
-    personInput.value = "";
-
-    save();
-    render();
-}
-
-function returnBook(index) {
-    let book = borrowed.splice(index, 1)[0];
-    books.push({
-        name: book.name,
-        author: book.author,
-        year: book.year
-    });
-
-    save();
-    render();
-}
-
-function deleteBook(index, type) {
-    if (!confirm("Silinsin mi?")) return;
-
-    if (type === "book")
-        books.splice(index, 1);
-    else
-        borrowed.splice(index, 1);
-
-    save();
-    render();
-}
-
-function render() {
-    booksEl.innerHTML = "";
-    borrowedEl.innerHTML = "";
-
-    books.forEach((b, i) => {
-        booksEl.innerHTML += `
-        <li>
-            ${b.name} - ${b.author} (${b.year})
-            <button onclick="borrowBook(${i})">Ödünç</button>
-            <button onclick="deleteBook(${i}, 'book')">Sil</button>
-        </li>`;
-    });
-
-    borrowed.forEach((b, i) => {
-        let late = new Date() > new Date(b.returnDate);
-        borrowedEl.innerHTML += `
-        <li class="${late ? 'late' : ''}">
-            ${b.name} | ${b.person} | İade: ${b.returnDate.split("T")[0]}
-            <button onclick="returnBook(${i})">İade</button>
-            <button onclick="deleteBook(${i}, 'borrowed')">Sil</button>
-        </li>`;
-    });
-}
-
-render();
-</script>
-
-</body>
-</html>
+const personInput = document.ge
